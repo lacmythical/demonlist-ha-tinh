@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - Demonlist Hà Tĩnh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            color: white;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+        }
+
+        .header-info {
+            text-align: right;
+        }
+
+        .username {
+            display: block;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .admin-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            color: #333;
+            margin-bottom: 25px;
+            font-size: 1.8rem;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="url"],
+        textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="url"]:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-submit:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-submit:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            display: block;
+        }
+
+        .levels-section {
+            margin-top: 40px;
+        }
+
+        .levels-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .level-item {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .level-item:hover {
+            background: #f0f0f0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .level-info h3 {
+            color: #333;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .level-meta {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .points-badge {
+            display: inline-block;
+            background: #764ba2;
+            color: white;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .help-text {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 5px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .admin-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .youtube-preview {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .youtube-preview a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .youtube-preview a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⚙️ Admin Dashboard</h1>
+            <div class="header-info">
+                <span class="username" id="admin-username">Admin</span>
+                <button class="logout-btn" onclick="Auth.logout()">Đăng Xuất</button>
+            </div>
+        </header>
+
+        <div class="admin-grid">
+            <!-- Add Level Form -->
+            <div class="card">
+                <h2>➕ Thêm Level Mới</h2>
+                
+                <div id="form-message" class="message"></div>
+
+                <form id="add-level-form" onsubmit="handleAddLevel(event)">
+                    <div class="form-group">
+                        <label for="level-id">ID Level *</label>
+                        <input type="text" id="level-id" required placeholder="e.g., level_001">
+                        <div class="help-text">Định danh duy nhất cho level (không dấu, không khoảng trắng)</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level-name">Tên Level *</label>
+                        <input type="text" id="level-name" required placeholder="e.g., Hexagon Force">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level-author">Tác Giả *</label>
+                        <input type="text" id="level-author" required placeholder="e.g., jdamned">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level-points">Số Điểm *</label>
+                        <input type="number" id="level-points" min="1" required placeholder="e.g., 50">
+                        <div class="help-text">Điểm sẽ tự động xác định thứ hạng level</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="level-youtube">Link YouTube (Embed) *</label>
+                        <input type="url" id="level-youtube" required placeholder="https://www.youtube.com/embed/...">
+                        <div class="help-text">Link dạng embed (ví dụ: https://www.youtube.com/embed/abc123)</div>
+                    </div>
+
+                    <div class="youtube-preview" id="youtube-preview" style="display: none;">
+                        📺 Xem trước: <a id="preview-link" target="_blank">Mở link YouTube</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit">Thêm Level</button>
+                </form>
+            </div>
+
+            <!-- Levels List -->
+            <div class="card">
+                <h2>📊 Danh Sách Các Level</h2>
+                <div id="levels-container" class="levels-list">
+                    <div class="loading">Đang tải danh sách...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        // Check admin access
+        document.addEventListener('DOMContentLoaded', () => {
+            if (!Auth.isLoggedIn()) {
+                window.location.href = '/login.html';
+                return;
+            }
+
+            const user = Auth.getUser();
+            document.getElementById('admin-username').textContent = user?.username || 'Admin';
+
+            // Load levels
+            loadLevels();
+
+            // Listen for YouTube URL changes
+            document.getElementById('level-youtube').addEventListener('change', updateYoutubePreview);
+            document.getElementById('level-youtube').addEventListener('keyup', updateYoutubePreview);
+        });
+
+        function updateYoutubePreview() {
+            const url = document.getElementById('level-youtube').value;
+            const previewEl = document.getElementById('youtube-preview');
+            const linkEl = document.getElementById('preview-link');
+
+            if (url && url.includes('youtube.com')) {
+                previewEl.style.display = 'block';
+                linkEl.href = url;
+            } else {
+                previewEl.style.display = 'none';
+            }
+        }
+
+        async function handleAddLevel(event) {
+            event.preventDefault();
+
+            const levelId = document.getElementById('level-id').value;
+            const name = document.getElementById('level-name').value;
+            const author = document.getElementById('level-author').value;
+            const points = parseInt(document.getElementById('level-points').value);
+            const youtubeUrl = document.getElementById('level-youtube').value;
+
+            const submitBtn = event.target.querySelector('button[type="submit"]');
+            const messageEl = document.getElementById('form-message');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang thêm...';
+
+            try {
+                const response = await fetch(`${Auth.getApiBase()}/admin/levels`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${Auth.getToken()}`
+                    },
+                    body: JSON.stringify({
+                        level_id: levelId,
+                        name,
+                        author,
+                        points,
+                        youtube_url: youtubeUrl
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || data.details || 'Failed to add level');
+                }
+
+                messageEl.className = 'message success';
+                messageEl.textContent = `✅ Thêm level "${name}" thành công! Xếp hạng: #${data.rank}`;
+
+                // Reset form
+                event.target.reset();
+                document.getElementById('youtube-preview').style.display = 'none';
+
+                // Reload levels
+                setTimeout(loadLevels, 500);
+            } catch (error) {
+                console.error('Error:', error);
+                messageEl.className = 'message error';
+                messageEl.textContent = `❌ Lỗi: ${error.message}`;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Thêm Level';
+            }
+        }
+
+        async function loadLevels() {
+            const container = document.getElementById('levels-container');
+
+            try {
+                const response = await fetch(`${Auth.getApiBase()}/levels`);
+                const levels = await response.json();
+
+                if (!Array.isArray(levels) || levels.length === 0) {
+                    container.innerHTML = '<div class="loading">Chưa có level nào</div>';
+                    return;
+                }
+
+                // Sort by rank
+                levels.sort((a, b) => a.rank - b.rank);
+
+                container.innerHTML = levels.map(level => `
+                    <div class="level-item">
+                        <div class="level-info">
+                            <h3>${level.name}</h3>
+                            <div class="level-meta">
+                                <div class="meta-item">
+                                    <strong>Tác giả:</strong> ${level.author || 'N/A'}
+                                </div>
+                                <div class="meta-item">
+                                    <strong>YouTube:</strong> ${level.youtube_url ? '✅' : '❌'}
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 10px; align-items: center;">
+                            <span class="rank-badge">#${level.rank}</span>
+                            <span class="points-badge">${level.points} pts</span>
+                        </div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                console.error('Error loading levels:', error);
+                container.innerHTML = '<div class="loading">❌ Lỗi tải danh sách</div>';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -36,6 +36,7 @@ class Auth {
     static updateUserDisplay() {
         const user = this.getUser();
         const userDisplayEl = document.getElementById('user-display');
+        const adminLink = document.getElementById('admin-link');
 
         if (userDisplayEl) {
             if (user) {
@@ -45,10 +46,17 @@ class Auth {
                         <button class="logout-btn" onclick="Auth.logout()">Đăng xuất</button>
                     </div>
                 `;
+                // Show admin link for logged-in users (you can add role-based filtering later)
+                if (adminLink) {
+                    adminLink.style.display = 'inline-block';
+                }
             } else {
                 userDisplayEl.innerHTML = `
                     <a href="/login.html" class="login-link">Đăng Nhập</a>
                 `;
+                if (adminLink) {
+                    adminLink.style.display = 'none';
+                }
             }
         }
     }

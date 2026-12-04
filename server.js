@@ -342,22 +342,47 @@ app.patch('/api/admin/records/:id', async (req, res) => {
 });
 
 // 9. Create a new level (admin)
-app.post('/api/admin/levels', async (req, res) => {
+app.post('/api/admin/levels', verifyToken, async (req, res) => {
   try {
-    const { name, rank, difficulty, points, verifier_id } = req.body;
+    const { name, author, youtube_url, points, level_id } = req.body;
 
-    if (!name || !rank || !difficulty || !points) {
-      return res.status(400).json({ error: 'Missing required fields' });
+    if (!name || !author || !youtube_url || points === undefined || !level_id) {
+      return res.status(400).json({ 
+        error: 'Missing required fields: name, author, youtube_url, points, level_id' 
+      });
+    }
+
+    // Get all existing levels and calculate new rank based on points
+    const { data: allLevels, error: fetchError } = await supabase
+      .from('levels')
+      .select('id, points, rank');
+    
+    if (fetchError) throw fetchError;
+
+    // Auto-calculate rank: count how many levels have higher points
+    const newRank = (allLevels?.filter(l => l.points > points).length || 0) + 1;
+
+    // Update ranks for levels with equal or lower points that need adjustment
+    if (allLevels && allLevels.length > 0) {
+      const levelsToUpdate = allLevels.filter(l => l.points <= points && l.rank >= newRank);
+      
+      for (const level of levelsToUpdate) {
+        await supabase
+          .from('levels')
+          .update({ rank: level.rank + 1 })
+          .eq('id', level.id);
+      }
     }
 
     const { data, error } = await supabase
       .from('levels')
       .insert([{
+        id: level_id,
         name,
-        rank,
-        difficulty,
+        author,
+        youtube_url,
         points,
-        verifier_id,
+        rank: newRank,
         status: 'APPROVED',
         created_at: new Date().toISOString()
       }])
@@ -367,7 +392,7 @@ app.post('/api/admin/levels', async (req, res) => {
     res.status(201).json(data[0]);
   } catch (err) {
     console.error('Error creating level:', err);
-    res.status(500).json({ error: 'Failed to create level' });
+    res.status(500).json({ error: 'Failed to create level', details: err.message });
   }
 });
 
