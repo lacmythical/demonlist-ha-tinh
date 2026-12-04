@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bảng Xếp Hạng - Demonlist Hà Tĩnh</title>
+    <style>
+        :root {
+            --primary: #DC3545;
+            --secondary: #1a1a2e;
+            --accent: #FFD700;
+            --text: #E0E0E0;
+            --text-dark: #333;
+            --border: #333;
+            --background: #0f0f1e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--background) 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* Navigation */
+        nav {
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1rem 2rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        nav a {
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--primary);
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #8B0000 100%);
+            padding: 2rem;
+            text-align: center;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Controls */
+        .controls {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: rgba(26, 26, 46, 0.6);
+            color: var(--text);
+            font-size: 1rem;
+        }
+
+        .search-box input::placeholder {
+            color: rgba(224, 224, 224, 0.5);
+        }
+
+        .search-box input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 10px rgba(220, 53, 69, 0.3);
+        }
+
+        .filter-box select {
+            padding: 0.75rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            background: rgba(26, 26, 46, 0.6);
+            color: var(--text);
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        .filter-box select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        /* Table */
+        .table-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(26, 26, 46, 0.6);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: rgba(220, 53, 69, 0.2);
+            border-bottom: 2px solid var(--primary);
+        }
+
+        th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--primary);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        th:hover {
+            background: rgba(220, 53, 69, 0.3);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr:hover {
+            background: rgba(220, 53, 69, 0.1);
+        }
+
+        .rank {
+            font-weight: bold;
+            color: var(--accent);
+            font-size: 1.2rem;
+        }
+
+        .level-name {
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .difficulty {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .extreme {
+            background: linear-gradient(135deg, #DC3545, #8B0000);
+            color: white;
+        }
+
+        .insane {
+            background: #FF6347;
+            color: white;
+        }
+
+        .hard {
+            background: #FFA500;
+            color: white;
+        }
+
+        .points {
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .status-approved {
+            color: #90EE90;
+        }
+
+        .status-pending {
+            color: #FFD700;
+        }
+
+        /* Loading & Error */
+        .loading {
+            text-align: center;
+            padding: 2rem;
+            color: var(--primary);
+        }
+
+        .error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 2px solid var(--primary);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+            color: #FFB6C6;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 2rem 0;
+        }
+
+        .pagination button {
+            padding: 0.5rem 1rem;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            background: rgba(26, 26, 46, 0.6);
+            color: var(--text);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .pagination button:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .pagination button.active {
+            background: var(--primary);
+            border-color: var(--primary);
+            color: white;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 0.75rem 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav>
+        <ul>
+            <li><a href="index.html">🏠 Trang Chủ</a></li>
+            <li><a href="ranking.html">📊 Bảng Xếp Hạng</a></li>
+            <li><a href="leaderboard.html">👑 Bảng Xếp Người Chơi</a></li>
+        </ul>
+    </nav>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>📊 Bảng Xếp Hạng Demons</h1>
+        <p>Danh sách tất cả các Extreme Demons được xếp hạng</p>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <div class="search-box">
+            <input 
+                type="text" 
+                id="search-input" 
+                placeholder="🔍 Tìm kiếm level..."
+            >
+        </div>
+        <div class="filter-box">
+            <select id="difficulty-filter">
+                <option value="">Tất cả độ khó</option>
+                <option value="EXTREME">🔴 Extreme</option>
+                <option value="INSANE">🟠 Insane</option>
+                <option value="HARD">🟡 Hard</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 10%">Hạng</th>
+                    <th style="width: 35%">Tên Level</th>
+                    <th style="width: 20%">Độ Khó</th>
+                    <th style="width: 15%">Điểm</th>
+                    <th style="width: 20%">Trạng Thái</th>
+                </tr>
+            </thead>
+            <tbody id="levels-table">
+                <tr>
+                    <td colspan="5" class="loading">⏳ Đang tải dữ liệu...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        // Detect API URL based on environment
+        const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:3001/api'
+            : 'https://demonlist-ha-tinh-backend.up.railway.app/api';
+        let allLevels = [];
+
+        // Load levels
+        async function loadLevels() {
+            try {
+                const response = await fetch(`${API_BASE}/levels`);
+                allLevels = await response.json();
+                renderTable(allLevels);
+            } catch (error) {
+                console.error('Error loading levels:', error);
+                document.getElementById('levels-table').innerHTML = 
+                    `<tr><td colspan="5" class="error">❌ Lỗi tải dữ liệu: ${error.message}</td></tr>`;
+            }
+        }
+
+        // Render table
+        function renderTable(levels) {
+            const tbody = document.getElementById('levels-table');
+            
+            if (levels.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="loading">Không tìm thấy level</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = levels.map(level => `
+                <tr>
+                    <td class="rank">#${level.rank}</td>
+                    <td class="level-name">${level.name}</td>
+                    <td>
+                        <span class="difficulty ${level.difficulty.toLowerCase()}">
+                            ${level.difficulty}
+                        </span>
+                    </td>
+                    <td class="points">${level.points} 🎯</td>
+                    <td>
+                        <span class="status-${level.is_published ? 'approved' : 'pending'}">
+                            ${level.is_published ? '✅ Công Khai' : '⏳ Chờ Duyệt'}
+                        </span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Filter function
+        function applyFilters() {
+            const searchTerm = document.getElementById('search-input').value.toLowerCase();
+            const difficulty = document.getElementById('difficulty-filter').value;
+
+            let filtered = allLevels.filter(level => {
+                const matchesSearch = level.name.toLowerCase().includes(searchTerm);
+                const matchesDifficulty = !difficulty || level.difficulty === difficulty;
+                return matchesSearch && matchesDifficulty;
+            });
+
+            renderTable(filtered);
+        }
+
+        // Event listeners
+        document.getElementById('search-input').addEventListener('input', applyFilters);
+        document.getElementById('difficulty-filter').addEventListener('change', applyFilters);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', loadLevels);
+    </script>
+</body>
+</html>

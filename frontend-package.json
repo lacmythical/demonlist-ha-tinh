@@ -1,0 +1,12 @@
+{
+  "name": "demonlist-ha-tinh-frontend",
+  "version": "1.0.0",
+  "description": "Demonlist Hà Tĩnh - Frontend (Static HTML)",
+  "scripts": {
+    "dev": "cd .. && python -m http.server 3000",
+    "build": "echo 'Static HTML - no build needed'"
+  },
+  "keywords": ["geometry-dash", "demonlist", "ha-tinh"],
+  "author": "Demonlist Team",
+  "license": "MIT"
+}

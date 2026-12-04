@@ -1,0 +1,237 @@
+const express = require('express');
+const { createClient } = require('@supabase/supabase-js');
+const cors = require('cors');
+require('dotenv').config();
+
+const app = express();
+app.use(express.json());
+app.use(cors());
+
+// Initialize Supabase client
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !supabaseServiceKey) {
+  console.error('❌ Missing Supabase credentials in .env.local');
+  process.exit(1);
+}
+
+const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+// ====================================================
+// API ENDPOINTS
+// ====================================================
+
+// 1. Get all players with ranking
+app.get('/api/players', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('players')
+      .select('*')
+      .order('rank', { ascending: true })
+      .limit(100);
+    
+    if (error) throw error;
+    res.json(data || []);
+  } catch (err) {
+    console.error('Error fetching players:', err);
+    res.status(500).json({ error: 'Failed to fetch players' });
+  }
+});
+
+// 2. Get top 10 leaderboard
+app.get('/api/leaderboard', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('players')
+      .select('*')
+      .order('rank', { ascending: true })
+      .limit(10);
+    
+    if (error) throw error;
+    res.json(data || []);
+  } catch (err) {
+    console.error('Error fetching leaderboard:', err);
+    res.status(500).json({ error: 'Failed to fetch leaderboard' });
+  }
+});
+
+// 3. Get all levels with creator/verifier info
+app.get('/api/levels', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('levels')
+      .select('*')
+      .order('rank', { ascending: true })
+      .limit(100);
+    
+    if (error) throw error;
+    res.json(data || []);
+  } catch (err) {
+    console.error('Error fetching levels:', err);
+    res.status(500).json({ error: 'Failed to fetch levels' });
+  }
+});
+
+// 4. Get single level details
+app.get('/api/levels/:id', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('levels')
+      .select('*')
+      .eq('id', req.params.id)
+      .single();
+    
+    if (error) throw error;
+    res.json(data);
+  } catch (err) {
+    console.error('Error fetching level details:', err);
+    res.status(500).json({ error: 'Failed to fetch level' });
+  }
+});
+
+// 5. Get player profile
+app.get('/api/players/:id', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('players')
+      .select('*')
+      .eq('id', req.params.id)
+      .single();
+    
+    if (error) throw error;
+    res.json(data);
+  } catch (err) {
+    console.error('Error fetching player profile:', err);
+    res.status(500).json({ error: 'Failed to fetch player' });
+  }
+});
+
+// 6. Submit a new record (level completion)
+app.post('/api/records', async (req, res) => {
+  try {
+    const { player_id, level_id, video_url } = req.body;
+
+    if (!player_id || !level_id || !video_url) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const { data, error } = await supabase
+      .from('records')
+      .insert([{
+        player_id,
+        level_id,
+        video_url,
+        status: 'PENDING',
+        submitted_at: new Date().toISOString()
+      }])
+      .select();
+    
+    if (error) throw error;
+    res.status(201).json(data[0]);
+  } catch (err) {
+    console.error('Error submitting record:', err);
+    res.status(500).json({ error: 'Failed to submit record' });
+  }
+});
+
+// 7. Get pending records for admin approval
+app.get('/api/admin/records', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('records')
+      .select('*')
+      .eq('status', 'PENDING')
+      .order('submitted_at', { ascending: false });
+    
+    if (error) throw error;
+    res.json(data || []);
+  } catch (err) {
+    console.error('Error fetching pending records:', err);
+    res.status(500).json({ error: 'Failed to fetch records' });
+  }
+});
+
+// 8. Approve/reject a record (admin only)
+app.patch('/api/admin/records/:id', async (req, res) => {
+  try {
+    const { status, notes } = req.body;
+
+    if (!['APPROVED', 'REJECTED'].includes(status)) {
+      return res.status(400).json({ error: 'Invalid status' });
+    }
+
+    const { data, error } = await supabase
+      .from('records')
+      .update({
+        status,
+        reviewed_at: new Date().toISOString(),
+        reviewer_notes: notes
+      })
+      .eq('id', req.params.id)
+      .select();
+    
+    if (error) throw error;
+    res.json(data[0]);
+  } catch (err) {
+    console.error('Error updating record:', err);
+    res.status(500).json({ error: 'Failed to update record' });
+  }
+});
+
+// 9. Create a new level (admin)
+app.post('/api/admin/levels', async (req, res) => {
+  try {
+    const { name, rank, difficulty, points, verifier_id } = req.body;
+
+    if (!name || !rank || !difficulty || !points) {
+      return res.status(400).json({ error: 'Missing required fields' });
+    }
+
+    const { data, error } = await supabase
+      .from('levels')
+      .insert([{
+        name,
+        rank,
+        difficulty,
+        points,
+        verifier_id,
+        status: 'APPROVED',
+        created_at: new Date().toISOString()
+      }])
+      .select();
+    
+    if (error) throw error;
+    res.status(201).json(data[0]);
+  } catch (err) {
+    console.error('Error creating level:', err);
+    res.status(500).json({ error: 'Failed to create level' });
+  }
+});
+
+// 10. Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Backend is running' });
+});
+
+// ====================================================
+// ERROR HANDLING & SERVER START
+// ====================================================
+
+app.use((err, req, res, next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ error: 'Internal server error' });
+});
+
+const PORT = process.env.PORT || 3001;
+app.listen(PORT, () => {
+  console.log(`✅ Server running on http://localhost:${PORT}`);
+  console.log(`🔗 Supabase connected: ${supabaseUrl}`);
+  console.log('📡 API endpoints ready:');
+  console.log('   GET  /api/players');
+  console.log('   GET  /api/leaderboard');
+  console.log('   GET  /api/levels');
+  console.log('   POST /api/records');
+  console.log('   GET  /api/admin/records');
+  console.log('   PATCH /api/admin/records/:id');
+});

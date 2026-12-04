@@ -1,0 +1,18 @@
+{
+  "buildCommand": "echo 'Static HTML - no build needed'",
+  "outputDirectory": ".",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    }
+  ],
+  "env": {
+    "API_BASE_URL": "https://demonlist-ha-tinh-backend.up.railway.app/api"
+  }
+}
