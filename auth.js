@@ -1,9 +1,11 @@
 // Frontend Auth Helper
-const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
-    ? 'http://localhost:3001/api'
-    : 'https://demonlist-ha-tinh.onrender.com/api';
-
 class Auth {
+    static getApiBase() {
+        return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:3001/api'
+            : 'https://demonlist-ha-tinh.onrender.com/api';
+    }
+
     static isLoggedIn() {
         return localStorage.getItem('auth_token') !== null;
     }
