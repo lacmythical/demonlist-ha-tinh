@@ -272,11 +272,14 @@ app.get('/api/players/:id', async (req, res) => {
 // 6. Submit a new record (level completion)
 app.post('/api/records', async (req, res) => {
   try {
-    const { player_id, level_id, video_url } = req.body;
+    const { player_id, level_id, video_url, progress } = req.body;
 
     if (!player_id || !level_id || !video_url) {
-      return res.status(400).json({ error: 'Missing required fields' });
+      return res.status(400).json({ error: 'Missing required fields: player_id, level_id, video_url' });
     }
+
+    // Validate progress if provided
+    const validProgress = progress ? Math.min(100, Math.max(0, parseInt(progress))) : 100;
 
     const { data, error } = await supabase
       .from('records')
@@ -284,6 +287,7 @@ app.post('/api/records', async (req, res) => {
         player_id,
         level_id,
         video_url,
+        progress: validProgress,
         status: 'PENDING',
         submitted_at: new Date().toISOString()
       }])
@@ -293,7 +297,7 @@ app.post('/api/records', async (req, res) => {
     res.status(201).json(data[0]);
   } catch (err) {
     console.error('Error submitting record:', err);
-    res.status(500).json({ error: 'Failed to submit record' });
+    res.status(500).json({ error: 'Failed to submit record', details: err.message });
   }
 });
 
@@ -396,7 +400,43 @@ app.post('/api/admin/levels', verifyToken, async (req, res) => {
   }
 });
 
-// 10. Health check
+// 10. Delete a level (admin)
+app.delete('/api/admin/levels/:id', verifyToken, async (req, res) => {
+  try {
+    const { data: levelToDelete, error: fetchError } = await supabase
+      .from('levels')
+      .select('rank')
+      .eq('id', req.params.id)
+      .single();
+    
+    if (fetchError || !levelToDelete) {
+      return res.status(404).json({ error: 'Level not found' });
+    }
+
+    // Delete the level
+    const { error: deleteError } = await supabase
+      .from('levels')
+      .delete()
+      .eq('id', req.params.id);
+    
+    if (deleteError) throw deleteError;
+
+    // Update ranks for levels below deleted level
+    const { error: updateError } = await supabase
+      .from('levels')
+      .update({ rank: supabase.raw('rank - 1') })
+      .gt('rank', levelToDelete.rank);
+    
+    if (updateError) throw updateError;
+
+    res.json({ message: 'Level deleted successfully' });
+  } catch (err) {
+    console.error('Error deleting level:', err);
+    res.status(500).json({ error: 'Failed to delete level', details: err.message });
+  }
+});
+
+// 11. Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', message: 'Backend is running' });
 });

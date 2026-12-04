@@ -303,6 +303,27 @@
         .youtube-preview a:hover {
             text-decoration: underline;
         }
+
+        .btn-delete {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-delete:hover {
+            background: #ff3838;
+            transform: scale(1.05);
+        }
+
+        .btn-delete:active {
+            transform: scale(0.95);
+        }
     </style>
 </head>
 <body>
@@ -489,12 +510,46 @@
                         <div style="display: flex; gap: 10px; align-items: center;">
                             <span class="rank-badge">#${level.rank}</span>
                             <span class="points-badge">${level.points} pts</span>
+                            <button class="btn-delete" onclick="deleteLevel('${level.id}', '${level.name}')">🗑️ Xóa</button>
                         </div>
                     </div>
                 `).join('');
             } catch (error) {
                 console.error('Error loading levels:', error);
                 container.innerHTML = '<div class="loading">❌ Lỗi tải danh sách</div>';
+            }
+        }
+
+        async function deleteLevel(levelId, levelName) {
+            if (!confirm(`⚠️ Bạn chắc chắn muốn xóa "${levelName}"? Hành động này không thể hoàn tác!`)) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${Auth.getApiBase()}/admin/levels/${levelId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${Auth.getToken()}`
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to delete level');
+                }
+
+                const messageEl = document.getElementById('form-message');
+                messageEl.className = 'message success';
+                messageEl.textContent = `✅ Đã xóa level "${levelName}" và cập nhật xếp hạng!`;
+
+                // Reload levels
+                setTimeout(loadLevels, 500);
+            } catch (error) {
+                console.error('Error:', error);
+                const messageEl = document.getElementById('form-message');
+                messageEl.className = 'message error';
+                messageEl.textContent = `❌ Lỗi: ${error.message}`;
             }
         }
     </script>
