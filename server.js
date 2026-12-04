@@ -20,6 +20,8 @@ const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 console.log('🔍 Environment Check:');
 console.log(`   SUPABASE_URL: ${supabaseUrl ? '✅ Set' : '❌ Missing'}`);
 console.log(`   SUPABASE_SERVICE_ROLE_KEY: ${supabaseServiceKey ? '✅ Set' : '❌ Missing'}`);
+console.log(`   GOOGLE_CLIENT_ID: ${process.env.GOOGLE_CLIENT_ID ? '✅ Set' : '❌ Missing'}`);
+console.log(`   JWT_SECRET: ${process.env.JWT_SECRET ? '✅ Set' : '❌ Missing'}`);
 console.log(`   NODE_ENV: ${process.env.NODE_ENV || 'development'}`);
 
 if (!supabaseUrl || !supabaseServiceKey) {
@@ -124,8 +126,9 @@ app.post('/api/auth/google', async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Google OAuth Error:', error);
-    res.status(400).json({ error: 'Invalid Google token' });
+    console.error('❌ Google OAuth Error:', error.message);
+    console.error('Full error:', error);
+    res.status(400).json({ error: 'Invalid Google token: ' + error.message });
   }
 });
 
