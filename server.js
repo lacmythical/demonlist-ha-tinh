@@ -97,7 +97,6 @@ app.post('/api/auth/google', async (req, res) => {
           username: username + '_' + Date.now(),
           email,
           google_id: sub,
-          profile_picture: picture,
           created_at: new Date().toISOString()
         }])
         .select()
@@ -119,8 +118,7 @@ app.post('/api/auth/google', async (req, res) => {
       user: {
         id: user.id,
         username: user.username,
-        email: user.email,
-        picture: user.profile_picture
+        email: user.email
       }
     });
   } catch (error) {
