@@ -13,6 +13,6 @@
     }
   ],
   "env": {
-    "API_BASE_URL": "https://demonlist-ha-tinh-backend.up.railway.app/api"
+    "API_BASE_URL": "https://demonlist-ha-tinh.onrender.com/api"
   }
 }
