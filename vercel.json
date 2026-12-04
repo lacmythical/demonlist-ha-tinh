@@ -1,6 +1,7 @@
 {
   "buildCommand": "echo 'Static HTML - no build needed'",
   "outputDirectory": ".",
+  "installCommand": "echo 'No dependencies needed'",
   "headers": [
     {
       "source": "/(.*)",
