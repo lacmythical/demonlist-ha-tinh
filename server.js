@@ -98,8 +98,6 @@ app.post('/api/auth/google', async (req, res) => {
           email,
           google_id: sub,
           profile_picture: picture,
-          rank: 999,
-          points: 0,
           created_at: new Date().toISOString()
         }])
         .select()
