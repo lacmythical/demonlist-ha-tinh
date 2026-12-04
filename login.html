@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng Nhập - Demonlist Hà Tĩnh</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+        }
+
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .google-login-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s;
+        }
+
+        .google-login-btn:hover {
+            border-color: #667eea;
+            background: #f9f9f9;
+        }
+
+        .google-icon {
+            width: 20px;
+            height: 20px;
+            background: url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMjAiIHZpZXdCb3g9IjAgMCAyMCAyMCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTEwIDAuNUM0LjgxIDAgMC41IDQuODEgMC41IDEwczQuMzEgOS41IDkuNSA5LjVjMi41NiAwIDQuODktMC43NCA2LjkxLTIuMTN2LTIuNDZoLTIuMzVWOS41aDUuODd2MC4wMUMxOSA0LjM3IDE1LjIgMC41IDEwIDAuNXoiIGZpbGw9IiNFQTQzMzUiLz4KPC9zdmc+') no-repeat center / contain;
+        }
+
+        .login-btn {
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .login-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #999;
+            font-size: 12px;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #e0e0e0;
+        }
+
+        .signup-link {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .signup-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .signup-link a:hover {
+            text-decoration: underline;
+        }
+
+        .error-message {
+            padding: 12px;
+            background: #ffebee;
+            color: #c62828;
+            border-radius: 5px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #667eea;
+            font-size: 14px;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .back-to-home {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .back-to-home a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .back-to-home a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🔥 Demonlist Hà Tĩnh</h1>
+            <p>Bảng Xếp Hạng Extreme Demons</p>
+        </div>
+
+        <div id="error-message" class="error-message"></div>
+        <div id="loading" class="loading">🔄 Đang xác thực...</div>
+
+        <div class="login-form">
+            <button id="google-login-btn" class="google-login-btn">
+                <div class="google-icon"></div>
+                Đăng nhập với Google
+            </button>
+
+            <div class="divider">hoặc</div>
+
+            <div class="form-group">
+                <label for="username">Tên Người Dùng</label>
+                <input type="text" id="username" placeholder="Nhập username...">
+            </div>
+
+            <div class="form-group">
+                <label for="password">Mật Khẩu</label>
+                <input type="password" id="password" placeholder="Nhập mật khẩu...">
+            </div>
+
+            <button class="login-btn" id="login-btn">Đăng Nhập</button>
+        </div>
+
+        <div class="signup-link">
+            Chưa có tài khoản? <a href="/signup.html">Đăng ký tại đây</a>
+        </div>
+
+        <div class="back-to-home">
+            <a href="/">← Quay lại trang chủ</a>
+        </div>
+    </div>
+
+    <!-- Google Sign-In Script -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script>
+        const GOOGLE_CLIENT_ID = '170532869523-bgp883fjbrer37d0je6aggijol17hr3d.apps.googleusercontent.com';
+        const API_BASE = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'
+            ? 'http://localhost:3001/api'
+            : 'https://demonlist-ha-tinh.onrender.com/api';
+
+        // Initialize Google Sign-In
+        window.onload = function() {
+            google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleSignIn
+            });
+
+            google.accounts.id.renderButton(
+                document.getElementById('google-login-btn'),
+                { theme: 'outline', size: 'large', text: 'signin_with' }
+            );
+
+            // Override button styling
+            const googleBtn = document.getElementById('google-login-btn');
+            googleBtn.className = 'google-login-btn';
+            googleBtn.innerHTML = '<div class="google-icon"></div>Đăng nhập với Google';
+        };
+
+        document.getElementById('google-login-btn').addEventListener('click', () => {
+            google.accounts.id.prompt();
+        });
+
+        async function handleGoogleSignIn(response) {
+            showLoading(true);
+            clearError();
+
+            try {
+                const result = await fetch(`${API_BASE}/auth/google`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ token: response.credential })
+                });
+
+                if (!result.ok) throw new Error('Authentication failed');
+
+                const data = await result.json();
+
+                // Store token & user info
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('user_id', data.user.id);
+                localStorage.setItem('username', data.user.username);
+                localStorage.setItem('email', data.user.email);
+
+                // Redirect to home
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Google Sign-In Error:', error);
+                showError('Đăng nhập Google thất bại. Vui lòng thử lại.');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Manual Login
+        document.getElementById('login-btn').addEventListener('click', async () => {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            if (!username || !password) {
+                showError('Vui lòng điền đầy đủ thông tin!');
+                return;
+            }
+
+            showLoading(true);
+            clearError();
+
+            try {
+                const result = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (!result.ok) throw new Error('Invalid credentials');
+
+                const data = await result.json();
+
+                // Store token & user info
+                localStorage.setItem('auth_token', data.token);
+                localStorage.setItem('user_id', data.user.id);
+                localStorage.setItem('username', data.user.username);
+                localStorage.setItem('email', data.user.email);
+
+                // Redirect to home
+                window.location.href = '/';
+            } catch (error) {
+                console.error('Login Error:', error);
+                showError('Tên người dùng hoặc mật khẩu không chính xác!');
+            } finally {
+                showLoading(false);
+            }
+        });
+
+        function showError(message) {
+            const errorEl = document.getElementById('error-message');
+            errorEl.textContent = message;
+            errorEl.classList.add('show');
+        }
+
+        function clearError() {
+            const errorEl = document.getElementById('error-message');
+            errorEl.classList.remove('show');
+        }
+
+        function showLoading(show) {
+            const loadingEl = document.getElementById('loading');
+            if (show) {
+                loadingEl.classList.add('show');
+            } else {
+                loadingEl.classList.remove('show');
+            }
+        }
+
+        // Check if already logged in
+        if (localStorage.getItem('auth_token')) {
+            window.location.href = '/';
+        }
+    </script>
+</body>
+</html>

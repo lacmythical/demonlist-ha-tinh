@@ -1,11 +1,17 @@
 const express = require('express');
 const { createClient } = require('@supabase/supabase-js');
 const cors = require('cors');
+const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 require('dotenv').config();
 
 const app = express();
 app.use(express.json());
 app.use(cors());
+
+// Google OAuth Setup
+const googleClient = new OAuth2Client(process.env.GOOGLE_CLIENT_ID);
+const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key-change-in-production';
 
 // Initialize Supabase client
 const supabaseUrl = process.env.SUPABASE_URL || '';
@@ -31,6 +37,149 @@ try {
   console.error('❌ Failed to initialize Supabase client:', error.message);
   process.exit(1);
 }
+
+// ====================================================
+// AUTHENTICATION MIDDLEWARE
+// ====================================================
+
+function verifyToken(req, res, next) {
+  const token = req.headers.authorization?.split(' ')[1];
+  if (!token) {
+    return res.status(401).json({ error: 'No token provided' });
+  }
+
+  try {
+    const decoded = jwt.verify(token, JWT_SECRET);
+    req.user = decoded;
+    next();
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid token' });
+  }
+}
+
+// ====================================================
+// OAUTH & AUTH ENDPOINTS
+// ====================================================
+
+// 1. Google OAuth Login
+app.post('/api/auth/google', async (req, res) => {
+  try {
+    const { token } = req.body;
+
+    if (!token) {
+      return res.status(400).json({ error: 'No token provided' });
+    }
+
+    // Verify Google token
+    const ticket = await googleClient.verifyIdToken({
+      idToken: token,
+      audience: process.env.GOOGLE_CLIENT_ID
+    });
+
+    const payload = ticket.getPayload();
+    const { sub, email, name, picture } = payload;
+
+    // Check if user exists, create if not
+    let { data: user, error: userError } = await supabase
+      .from('players')
+      .select('*')
+      .eq('google_id', sub)
+      .single();
+
+    if (userError || !user) {
+      // Create new user
+      const username = name.replace(/\s+/g, '_').toLowerCase();
+      const { data: newUser, error: createError } = await supabase
+        .from('players')
+        .insert([{
+          username: username + '_' + Date.now(),
+          email,
+          google_id: sub,
+          profile_picture: picture,
+          rank: 999,
+          points: 0,
+          created_at: new Date().toISOString()
+        }])
+        .select()
+        .single();
+
+      if (createError) throw createError;
+      user = newUser;
+    }
+
+    // Create JWT token
+    const jwtToken = jwt.sign(
+      { id: user.id, email: user.email, username: user.username },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      token: jwtToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        picture: user.profile_picture
+      }
+    });
+  } catch (error) {
+    console.error('Google OAuth Error:', error);
+    res.status(400).json({ error: 'Invalid Google token' });
+  }
+});
+
+// 2. Manual Login (username/password)
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (!username || !password) {
+      return res.status(400).json({ error: 'Missing credentials' });
+    }
+
+    // For now, just verify username exists
+    // In production, use bcrypt for password hashing
+    const { data: user, error } = await supabase
+      .from('players')
+      .select('*')
+      .eq('username', username)
+      .single();
+
+    if (error || !user) {
+      return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    // Create JWT token
+    const jwtToken = jwt.sign(
+      { id: user.id, email: user.email, username: user.username },
+      JWT_SECRET,
+      { expiresIn: '7d' }
+    );
+
+    res.json({
+      token: jwtToken,
+      user: {
+        id: user.id,
+        username: user.username,
+        email: user.email
+      }
+    });
+  } catch (error) {
+    console.error('Login Error:', error);
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+// 3. Verify Token
+app.post('/api/auth/verify', verifyToken, (req, res) => {
+  res.json({ valid: true, user: req.user });
+});
+
+// 4. Logout (frontend removes token)
+app.post('/api/auth/logout', (req, res) => {
+  res.json({ message: 'Logged out successfully' });
+});
 
 // ====================================================
 // API ENDPOINTS
