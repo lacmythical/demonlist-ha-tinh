@@ -255,20 +255,14 @@
                 callback: handleGoogleSignIn
             });
 
-            google.accounts.id.renderButton(
-                document.getElementById('google-login-btn'),
-                { theme: 'outline', size: 'large', text: 'signin_with' }
-            );
-
-            // Override button styling
-            const googleBtn = document.getElementById('google-login-btn');
-            googleBtn.className = 'google-login-btn';
-            googleBtn.innerHTML = '<div class="google-icon"></div>Đăng nhập với Google';
+            // Custom button click to trigger One Tap
+            document.getElementById('google-login-btn').addEventListener('click', () => {
+                google.accounts.id.renderButton(
+                    document.getElementById('google-login-btn'),
+                    { theme: 'outline', size: 'large', text: 'signin_with' }
+                );
+            });
         };
-
-        document.getElementById('google-login-btn').addEventListener('click', () => {
-            google.accounts.id.prompt();
-        });
 
         async function handleGoogleSignIn(response) {
             showLoading(true);
